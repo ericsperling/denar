@@ -1,0 +1,131 @@
+/* Serifenschrift für Beträge – lokal eingebunden, funktioniert auch offline */
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import 'tailwindcss';
+
+/* ── Design „Dark Gold" ─────────────────────────────────────
+   Alle Farben an einer Stelle. In Klassen nutzbar als
+   bg-ink, bg-card, border-line, text-gold, text-paper … */
+@theme {
+  --color-ink: #0a0a0b;          /* Hintergrund, fast Schwarz */
+  --color-card: #131315;         /* Karten, leicht heller */
+  --color-card-hi: #1a1a1d;      /* gedrückte / hervorgehobene Fläche */
+  --color-line: rgb(200 173 127 / 0.16);   /* feiner Goldrand */
+  --color-line-hi: rgb(200 173 127 / 0.38);
+  --color-gold: #c8ad7f;         /* gedämpftes Champagner-Gold */
+  --color-gold-deep: #9d855e;
+  --color-paper: #ebe6dc;        /* gebrochenes Weiß (Ausgaben, Text) */
+  --color-mute: #8b867d;         /* Nebentext */
+  --color-faint: #57534d;
+  --color-warn: #cf5f57;         /* Rot – nur für Warnungen */
+
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+
+  --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade: fade 0.25s ease-out both;
+  --animate-sheet: sheet 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sheet {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes shake {
+  0%, 100% { transform: none; }
+  20%, 60% { transform: translateX(-9px); }
+  40%, 80% { transform: translateX(9px); }
+}
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+    /* kein Doppeltipp-Zoom auf dem iPhone */
+    touch-action: manipulation;
+  }
+  button {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* iOS zoomt in Eingabefelder unter 16px – deshalb mindestens 16px */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(0.75) sepia(0.4);
+  }
+}
+
+@layer components {
+  /* Beträge: elegante Serifenschrift mit gleich breiten Ziffern */
+  .num {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: 0.01em;
+    transition: filter 0.25s ease;
+  }
+  /* Privatsphäre-Modus: alle Beträge verschwimmen (außer Eingaben) */
+  .privacy .num:not(.no-blur) {
+    filter: blur(10px);
+  }
+  /* kleine Großbuchstaben-Überschrift („NET WORTH") */
+  .label {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+  /* Karte mit feinem Goldrand */
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: 18px;
+  }
+  /* Drück-Effekt für alles Tippbare */
+  .press {
+    transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s;
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  /* Abstand für iPhone-Notch und Home-Balken */
+  .safe-top {
+    padding-top: max(env(safe-area-inset-top), 12px);
+  }
+  .safe-bottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 12px);
+  }
+}
